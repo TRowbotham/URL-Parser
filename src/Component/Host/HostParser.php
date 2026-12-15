@@ -68,7 +68,7 @@ class HostParser
         // 4. If input contains a percent-encoded byte, domain-percent-encoded validation error.
         foreach ($input as $i => $codePoint) {
             if ($codePoint === '%' && $input->substr($i + 1)->startsWithTwoAsciiHexDigits()) {
-                $context->logger?->warning('domain-percent-encoded', [
+                $context->logger?->notice('domain-percent-encoded', [
                     'input'  => (string) $input,
                     'column_range' => [$i, $i + 2],
                 ]);
