@@ -37,7 +37,7 @@ class DomainParser
         // 2. If strictResult is a failure value, domain-to-ASCII validation error.
         // NOTE: This step does not return.
         if ($strictResult->hasErrors()) {
-            $context->logger?->warning('domain-to-ASCII', [
+            $context->logger?->notice('domain-to-ASCII', [
                 'input'        => $domain,
                 'column_range' => [1, mb_strlen($domain, 'utf-8')],
                 'idn_errors'   => $this->enumerateIdnaErrors($strictResult->getErrors()),
