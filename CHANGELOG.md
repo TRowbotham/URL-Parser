@@ -9,6 +9,10 @@
 - Update IDNA to Unicode 18
 - URL serialization now makes including the scheme optional per [whatwg/url#385](https://github.com/whatwg/url/issues/385) and [whatwg/url#938](https://github.com/whatwg/url/pull/938)
 
+### Fixed
+
+- Hostnames with invalid escape sequences were being incorrectly parsed as valid [#15](https://github.com/TRowbotham/URL-Parser/issues/15)
+
 ## [4.2.1] - 2026-10-02
 
 ### Fixed

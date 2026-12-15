@@ -128,4 +128,13 @@ class URLTest extends TestCase
         $url->protocol = 'http';
         self::assertSame('http:', $url->protocol);
     }
+
+    #[TestWith(['http://caf%E9.com/'])]
+    #[TestWith(['http://%FF.com/'])]
+    #[TestWith(['http://%AD.com/'])]
+    #[TestWith(['http://%C0%AE.com/'])]
+    public function testParsingHostsWithInvalidEscapeSequences(string $url): void
+    {
+        self::assertNull(URL::parse($url));
+    }
 }

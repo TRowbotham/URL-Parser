@@ -9,6 +9,7 @@ use Rowbot\URL\String\CodePoint;
 use Rowbot\URL\String\EncodeSet;
 use Rowbot\URL\String\PercentEncoder;
 use Rowbot\URL\String\USVStringInterface;
+use Rowbot\URL\String\Utf8String;
 
 use function assert;
 use function mb_check_encoding;
@@ -78,7 +79,7 @@ class HostParser
         }
 
         // 5. Let domain be the result of running UTF-8 decode without BOM on the percent-decoding of input.
-        $domain = rawurldecode((string) $input);
+        $domain = Utf8String::scrub(rawurldecode((string) $input));
 
         // 6. Let asciiDomain be the result of running domain parser with domain and false.
         $parser = new DomainParser();
