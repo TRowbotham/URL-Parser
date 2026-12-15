@@ -71,7 +71,7 @@ class HostParser
             if ($codePoint === '%' && $input->substr($i + 1)->startsWithTwoAsciiHexDigits()) {
                 $context->logger?->notice('domain-percent-encoded', [
                     'input'  => (string) $input,
-                    'column_range' => [$i, $i + 2],
+                    'column_range' => [$i + 1, $i + 3],
                 ]);
 
                 break;
