@@ -54,6 +54,10 @@ class HostParserTest extends TestCase
             ['input' => '09', 'output' => [false, '09']],
             ['input' => 'example.255', 'output' => [false, 'example.255']],
             ['input' => 'example^example', 'output' => [false, false]],
+            ['input' => 'xn--', 'output' => ['xn--', 'xn--']],
+            ['input' => 'A.B.XN--pokxncvks', 'output' => ['a.b.xn--pokxncvks', 'A.B.XN--pokxncvks']],
+            ['input' => '10.0.0.xN--pokxncvks', 'output' => ['10.0.0.xn--pokxncvks', '10.0.0.xN--pokxncvks']],
+            ['input' => 'xn--1ug.example', 'output' => ['xn--1ug.example', 'xn--1ug.example']],
         ];
     }
 }

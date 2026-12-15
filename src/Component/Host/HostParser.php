@@ -17,8 +17,10 @@ use function array_filter;
 use function assert;
 use function mb_strcut;
 use function mb_strlen;
+use function preg_match;
 use function rawurldecode;
 use function str_starts_with;
+use function strtr;
 
 use const ARRAY_FILTER_USE_KEY;
 use const PREG_OFFSET_CAPTURE;
@@ -34,6 +36,9 @@ class HostParser
      */
     private const FORBIDDEN_HOST_CODEPOINTS = '\x00\x09\x0A\x0D\x20#\/:<>?@[\\\\\]^|';
     private const FORBIDDEN_DOMAIN_CODEPOINTS = self::FORBIDDEN_HOST_CODEPOINTS . '\x01-\x1F%\x7F';
+    private const NON_ASCII = '/[^\x00-\x7F]/';
+    private const ASCII_UPPERCASE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    private const ASCII_LOWERCASE = 'abcdefghijklmnopqrstuvwxyz';
 
     /**
      * Parses a host string. The string could represent a domain, IPv4 or IPv6 address, or an opaque host.
@@ -112,7 +117,7 @@ class HostParser
             'IgnoreInvalidPunycode'   => false,
         ]);
 
-        // 2. If result is a failure value, domain-to-ASCII validation error, return failure.
+        // 2. If result is a failure value, domain-to-ASCII validation error. This step does not return.
         if ($idnResult->hasErrors()) {
             // Validation error.
             $context->logger?->warning('domain-to-ASCII', [
@@ -121,11 +126,17 @@ class HostParser
                 'idn_errors'   => $this->enumerateIdnaErrors($idnResult->getErrors()),
                 'unicode_domain' => $this->domainToUnicode($context, $domain, $beStrict, true),
             ]);
-
-            return false;
         }
 
-        $result = new StringHost($idnResult->getDomain());
+        if (!$beStrict && preg_match(self::NON_ASCII, $domain) !== 1) {
+            // When beStrict is false and domain is an ASCII string, the result is domain lowercased regardless of the
+            // outcome of Unicode ToASCII, due to web compatibility.
+            $result = new StringHost(strtr($domain, self::ASCII_UPPERCASE, self::ASCII_LOWERCASE));
+        } elseif ($idnResult->hasErrors()) {
+            return false;
+        } else {
+            $result = new StringHost($idnResult->getDomain());
+        }
 
         // 3. If beStrict is false:
         if (!$beStrict) {
