@@ -10,6 +10,7 @@ use function mb_convert_encoding;
 use function mb_scrub;
 use function mb_substitute_character;
 use function sprintf;
+use function strspn;
 
 class Utf8String extends AbstractUSVString
 {
