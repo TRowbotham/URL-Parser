@@ -134,11 +134,13 @@ class IPv4AddressParser
             $failure = true;
         }
 
-        foreach ($errorQueue as $partIndex => $level) {
-            $context->logger?->log($level, 'IPv4-out-of-range-part', [
-                'input'        => (string) $input,
-                'column_range' => self::getColumnRange($partIndex, $parts),
-            ]);
+        if ($context->logger !== null) {
+            foreach ($errorQueue as $partIndex => $level) {
+                $context->logger->log($level, 'IPv4-out-of-range-part', [
+                    'input'        => (string) $input,
+                    'column_range' => self::getColumnRange($partIndex, $parts),
+                ]);
+            }
         }
 
         if ($failure) {

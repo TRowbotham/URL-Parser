@@ -45,4 +45,9 @@ class Utf8String extends AbstractUSVString
 
         return $result;
     }
+
+    public static function isTwoAsciiHexDigits(string $string): bool
+    {
+        return strspn($string, CodePoint::HEX_DIGIT_MASK, 0, 2) === 2;
+    }
 }

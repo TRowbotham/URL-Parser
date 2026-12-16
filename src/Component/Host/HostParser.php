@@ -67,14 +67,18 @@ class HostParser
         assert(!$input->isEmpty());
 
         // 4. If input contains a percent-encoded byte, domain-percent-encoded validation error.
-        foreach ($input as $i => $codePoint) {
-            if ($codePoint === '%' && $input->substr($i + 1)->startsWithTwoAsciiHexDigits()) {
-                $context->logger?->notice('domain-percent-encoded', [
-                    'input'  => (string) $input,
-                    'column_range' => [$i + 1, $i + 3],
-                ]);
+        if ($context->logger !== null) {
+            $iter = $input->getIterator();
 
-                break;
+            foreach ($iter as $i => $codePoint) {
+                if ($codePoint === '%' && Utf8String::isTwoAsciiHexDigits($iter->peek(2))) {
+                    $context->logger->notice('domain-percent-encoded', [
+                        'input'  => (string) $input,
+                        'column_range' => [$i + 1, $i + 3],
+                    ]);
+
+                    break;
+                }
             }
         }
 
@@ -128,19 +132,23 @@ class HostParser
             return false;
         }
 
-        foreach ($input as $i => $codePoint) {
-            if ($codePoint !== '%' && !CodePoint::isUrlCodePoint($codePoint)) {
-                // Validation error.
-                $context->logger?->notice('invalid-URL-unit', [
-                    'input'  => (string) $input,
-                    'column' => $i,
-                ]);
-            } elseif ($codePoint === '%' && !$input->substr($i + 1)->startsWithTwoAsciiHexDigits()) {
-                // Validation error.
-                $context->logger?->notice('invalid-URL-unit', [
-                    'input'  => (string) $input,
-                    'column' => $i,
-                ]);
+        if ($context->logger !== null) {
+            $iter = $input->getIterator();
+
+            foreach ($iter as $i => $codePoint) {
+                if ($codePoint !== '%' && !CodePoint::isUrlCodePoint($codePoint)) {
+                    // Validation error.
+                    $context->logger->notice('invalid-URL-unit', [
+                        'input'  => (string) $input,
+                        'column' => $i,
+                    ]);
+                } elseif ($codePoint === '%' && !Utf8String::isTwoAsciiHexDigits($iter->peek(2))) {
+                    // Validation error.
+                    $context->logger->notice('invalid-URL-unit', [
+                        'input'  => (string) $input,
+                        'column' => $i,
+                    ]);
+                }
             }
         }
 

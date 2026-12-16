@@ -10,6 +10,7 @@ use Rowbot\URL\ParserState;
 use Rowbot\URL\String\CodePoint;
 use Rowbot\URL\String\EncodeSet;
 use Rowbot\URL\String\PercentEncoder;
+use Rowbot\URL\String\Utf8String;
 
 /**
  * @see https://url.spec.whatwg.org/#path-state
@@ -122,25 +123,27 @@ class PathState implements State
                 return StatusCode::OK;
             }
 
-            // 2. Otherwise, run these steps:
-            // 2.1. If c is not a URL code point and not U+0025 (%), validation error.
-            if ($codePoint !== '%' && !CodePoint::isUrlCodePoint($codePoint)) {
-                // Validation error
-                $context->logger?->notice('invalid-URL-unit', [
-                    'input'  => (string) $context->input,
-                    'column' => $context->iter->key() + 1,
-                ]);
+            if ($context->logger !== null) {
+                // 2. Otherwise, run these steps:
+                // 2.1. If c is not a URL code point and not U+0025 (%), validation error.
+                if ($codePoint !== '%' && !CodePoint::isUrlCodePoint($codePoint)) {
+                    // Validation error
+                    $context->logger->notice('invalid-URL-unit', [
+                        'input'  => (string) $context->input,
+                        'column' => $context->iter->key() + 1,
+                    ]);
 
-            // 2.2. If c is U+0025 (%) and remaining does not start with two ASCII hex digits, validation error.
-            } elseif (
-                $codePoint === '%'
-                && !$context->input->substr($context->iter->key() + 1)->startsWithTwoAsciiHexDigits()
-            ) {
-                // Validation error
-                $context->logger?->notice('invalid-URL-unit', [
-                    'input'  => (string) $context->input,
-                    'column' => $context->iter->key() + 1,
-                ]);
+                // 2.2. If c is U+0025 (%) and remaining does not start with two ASCII hex digits, validation error.
+                } elseif (
+                    $codePoint === '%'
+                    && !Utf8String::isTwoAsciiHexDigits($context->iter->peek(2))
+                ) {
+                    // Validation error
+                    $context->logger->notice('invalid-URL-unit', [
+                        'input'  => (string) $context->input,
+                        'column' => $context->iter->key() + 1,
+                    ]);
+                }
             }
 
             // 2.3. UTF-8 percent-encode c using the path percent-encode set and append the result to buffer.

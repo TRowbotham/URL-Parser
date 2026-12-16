@@ -12,6 +12,7 @@
 ### Fixed
 
 - Hostnames with invalid escape sequences were being incorrectly parsed as valid [#15](https://github.com/TRowbotham/URL-Parser/issues/15)
+- Avoid quadratic parsing time while looking for percent encoded bytes [#18](https://github.com/TRowbotham/URL-Parser/issues/18)
 
 ## [4.2.1] - 2026-10-02
 

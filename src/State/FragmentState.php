@@ -8,6 +8,7 @@ use Rowbot\URL\ParserContext;
 use Rowbot\URL\String\CodePoint;
 use Rowbot\URL\String\EncodeSet;
 use Rowbot\URL\String\PercentEncoder;
+use Rowbot\URL\String\Utf8String;
 
 /**
  * @see https://url.spec.whatwg.org/#fragment-state
@@ -20,24 +21,26 @@ class FragmentState implements State
 
         // 1. If c is not the EOF code point, then:
         while ($codePoint !== CodePoint::EOF) {
-            // 1.1. If c is not a URL code point and not U+0025 (%), validation error.
-            if ($codePoint !== '%' && !CodePoint::isUrlCodePoint($codePoint)) {
-                // Validation error.
-                $context->logger?->notice('invalid-URL-unit', [
-                    'input'  => (string) $context->input,
-                    'column' => $context->iter->key() + 1,
-                ]);
+            if ($context->logger !== null) {
+                // 1.1. If c is not a URL code point and not U+0025 (%), validation error.
+                if ($codePoint !== '%' && !CodePoint::isUrlCodePoint($codePoint)) {
+                    // Validation error.
+                    $context->logger->notice('invalid-URL-unit', [
+                        'input'  => (string) $context->input,
+                        'column' => $context->iter->key() + 1,
+                    ]);
 
-            // 1.2. If c is U+0025 (%) and remaining does not start with two ASCII hex digits, validation error.
-            } elseif (
-                $codePoint === '%'
-                && !$context->input->substr($context->iter->key() + 1)->startsWithTwoAsciiHexDigits()
-            ) {
-                // Validation error.
-                $context->logger?->notice('invalid-URL-unit', [
-                    'input'  => (string) $context->input,
-                    'column' => $context->iter->key() + 1,
-                ]);
+                // 1.2. If c is U+0025 (%) and remaining does not start with two ASCII hex digits, validation error.
+                } elseif (
+                    $codePoint === '%'
+                    && !Utf8String::isTwoAsciiHexDigits($context->iter->peek(2))
+                ) {
+                    // Validation error.
+                    $context->logger->notice('invalid-URL-unit', [
+                        'input'  => (string) $context->input,
+                        'column' => $context->iter->key() + 1,
+                    ]);
+                }
             }
 
             $buffer .= $codePoint;
